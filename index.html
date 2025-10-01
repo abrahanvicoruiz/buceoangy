@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>El Tesoro Bajo el Mar</title>
+<style>
+  :root{
+    --bg-top:#87cefa;
+    --bg-bottom:#00bfff;
+    --accent:#ff7f50;
+    --text:#034f84;
+    --warm:#ffdd57;
+  }
+  body{font-family:'Comic Sans MS', ComicSans, Arial,sans-serif;margin:0;padding:0;background:linear-gradient(to bottom,var(--bg-top),var(--bg-bottom));color:var(--text);min-height:100vh;overflow-x:hidden;}
+  .wrap{width:96%;max-width:900px;margin:0 auto;position:relative;z-index:2;}
+  h1{color:var(--warm);font-size:2rem;text-align:center;margin-top:12px;}
+  .nivel{display:none;animation:fade 0.7s;}
+  .visible{display:block;}
+  button{background:var(--accent);color:white;border:none;padding:10px 18px;border-radius:12px;font-size:1rem;cursor:pointer;box-shadow:0 4px rgba(0,0,0,0.08);margin:6px;}
+  input[type=text]{padding:8px 10px;font-size:1rem;border-radius:8px;border:2px solid var(--text);width:80%;max-width:320px;text-align:center;}
+  .scene{max-width:100%;border-radius:12px;}
+  footer{font-size:0.8rem;color:#333;text-align:center;margin:20px 0;}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  /* Confetti */
+  .confetti{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:5;}
+  .confetti span{position:absolute;width:10px;height:16px;opacity:0.9;transform:translateY(-20vh);animation:fall 3s linear forwards;}
+  @keyframes fall{to{transform:translateY(120vh) rotate(360deg);}}
+  /* Bubbles */
+  .bubble{position:fixed;bottom:-50px;background:rgba(255,255,255,0.7);border-radius:50%;z-index:1;animation:rise 10s linear infinite;}
+  @keyframes rise{0%{transform:translateY(0) scale(1);}100%{transform:translateY(-120vh) scale(0.5);}}
+  /* Memory */
+  .memory-grid{display:grid;grid-template-columns:repeat(4,70px);grid-gap:10px;justify-content:center;margin-top:10px;}
+  .card{width:70px;height:70px;background:#eee;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:2rem;cursor:pointer;}
+  .card.flipped{background:#fff;}
+  /* Laberinto */
+  .maze{display:grid;grid-template-columns:repeat(5,40px);grid-gap:2px;justify-content:center;margin:10px auto;}
+  .cell{width:40px;height:40px;background:#ccc;}
+  .cell.path{background:#87cefa;cursor:pointer;}
+  .cell.exit{background:#ffdd57;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🌊 El Tesoro Bajo el Mar 🌊</h1>
+
+  <!-- Nivel 1 -->
+  <section id="nivel1" class="nivel visible">
+    <h2>Nivel 1 – Acertijo del Mar</h2>
+    <p>Tengo olas y a veces rugo,<br>en la playa siempre me encuentro.<br><strong>¿Quién soy yo?</strong></p>
+    <input id="resp1" type="text" placeholder="Escribe la respuesta (ej: mar)" />
+    <div><button onclick="checkNivel1()">Enviar</button></div>
+    <p id="error1" style="color:red;"></p>
+  </section>
+
+  <!-- Nivel 2 -->
+  <section id="nivel2" class="nivel">
+    <h2>Nivel 2 – Puzzle del Cofre</h2>
+    <p>Haz clic en el cofre para abrirlo.</p>
+    <img class="scene" src="https://i.imgur.com/6y0Fm9q.png" alt="Cofre" onclick="nivel2Correcto()" />
+  </section>
+
+  <!-- Nivel 3 -->
+  <section id="nivel3" class="nivel">
+    <h2>Nivel 3 – Encuentra las gafas</h2>
+    <p>Toca las gafas de buceo en la imagen.</p>
+    <img id="scene3" class="scene" src="https://i.imgur.com/9f9B1HJ.png" alt="Escena submarina" />
+    <p id="error3" style="color:red;"></p>
+  </section>
+
+  <!-- Nivel 4 -->
+  <section id="nivel4" class="nivel">
+    <h2>Nivel 4 – Criptograma Marino</h2>
+    <p>Descifra el mensaje:</p>
+    <div style="font-size:1.6rem">🐟🐡🐠🐠 🐡🐟 🐠🐟🐡</div>
+    <input id="resp4" type="text" placeholder="Escribe la frase" />
+    <div><button onclick="checkNivel4()">Enviar</button></div>
+    <p id="error4" style="color:red;"></p>
+  </section>
+
+  <!-- Nivel 5 Memory -->
+  <section id="nivel5" class="nivel">
+    <h2>Nivel 5 – Memory Marino</h2>
+    <p>Encuentra las parejas de peces.</p>
+    <div id="memory" class="memory-grid"></div>
+    <p id="error5" style="color:red;"></p>
+  </section>
+
+  <!-- Nivel 6 Laberinto -->
+  <section id="nivel6" class="nivel">
+    <h2>Nivel 6 – Laberinto del Pulpo</h2>
+    <p>Llega hasta la salida amarilla.</p>
+    <div id="maze" class="maze"></div>
+    <p id="error6" style="color:red;"></p>
+  </section>
+
+  <!-- Final -->
+  <section id="final" class="nivel">
+    <h2>🎁 ¡Felicidades! 🎁</h2>
+    <p>Has encontrado el tesoro escondido.</p>
+    <p><strong>Tu regalo es un BAUTISMO DE BUCEO</strong> 🐠🐡🐢</p>
+    <img src="https://i.imgur.com/oB5Pz7y.png" style="width:50%;border-radius:10px;" />
+    <div><button onclick="reiniciar()">Jugar otra vez</button></div>
+  </section>
+
+  <footer><button onclick="toggleAudio()">🎵 Sonido del mar</button></footer>
+</div>
+<div id="confetti" class="confetti"></div>
+<audio id="audio" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg" />
+</audio>
+<script>
+function mostrar(id){document.querySelectorAll('.nivel').forEach(n=>n.classList.remove('visible'));document.getElementById(id).classList.add('visible');window.scrollTo(0,0);}
+
+// Niveles
+function checkNivel1(){let v=document.getElementById('resp1').value.toLowerCase();if(v.includes('mar')){mostrar('nivel2');}else{document.getElementById('error1').innerText='¡Intenta otra vez!';}}
+function nivel2Correcto(){mostrar('nivel3');}
+document.getElementById('scene3').addEventListener('click',e=>{let r=e.target.getBoundingClientRect();let x=(e.clientX-r.left)/r.width;let y=(e.clientY-r.top)/r.height;if(x>0.55&&x<0.8&&y>0.45&&y<0.7){mostrar('nivel4');}else{document.getElementById('error3').innerText='No están ahí';}});
+function checkNivel4(){let v=document.getElementById('resp4').value.toLowerCase();if(v.includes('respira')&&v.includes('agua')){mostrar('nivel5');initMemory();}else{document.getElementById('error4').innerText='¡No es correcto!';}}
+
+// Memory
+let first=null,lock=false,matches=0;
+function initMemory(){const symbols=['🐟','🐠','🐡','🐙','🐬','🐳'];let cards=[...symbols,...symbols].sort(()=>Math.random()-0.5);const grid=document.getElementById('memory');grid.innerHTML='';cards.forEach(sym=>{let c=document.createElement('div');c.className='card';c.dataset.sym=sym;c.onclick=function(){if(lock||c.classList.contains('flipped'))return;c.innerText=sym;c.classList.add('flipped');if(!first){first=c;}else{if(first.dataset.sym===c.dataset.sym){matches++;first=null;if(matches===symbols.length){mostrar('nivel6');initMaze();}}else{lock=true;setTimeout(()=>{c.innerText='';c.classList.remove('flipped');first.innerText='';first.classList.remove('flipped');first=null;lock=false;},1000);}}};grid.appendChild(c);});}
+
+// Maze
+function initMaze(){const mazeData=[
+['p','w','w','w','w'],
+['p','p','p','w','w'],
+['w','w','p','w','w'],
+['w','w','p','p','p'],
+['w','w','w','w','e']
+];const m=document.getElementById('maze');m.innerHTML='';mazeData.forEach((row,y)=>{row.forEach((cell,x)=>{let d=document.createElement('div');d.className='cell';if(cell==='p'){d.classList.add('path');d.onclick=()=>{if(x===2&&y===4){mostrar('final');lanzarConfetti();}else{d.style.background='#7fe0c5';}};}if(cell==='e'){d.classList.add('exit','path');d.onclick=()=>{mostrar('final');lanzarConfetti();};}m.appendChild(d);});});}
+
+// Confetti
+function lanzarConfetti(){const box=document.getElementById('confetti');for(let i=0;i<40;i++){let s=document.createElement('span');s.style.left=Math.random()*100+'%';s.style.background=['#ff7f50','#ffdd57','#7fe0c5','#ffd1dc'][Math.floor(Math.random()*4)];s.style.width=(6+Math.random()*10)+'px';s.style.height=(10+Math.random()*16)+'px';s.style.animationDelay=(Math.random()*0.8)+'s';s.style.animationDuration=(2+Math.random()*2)+'s';box.appendChild(s);setTimeout(()=>s.remove(),5000);}}
+
+// Reiniciar
+function reiniciar(){document.getElementById('resp1').value='';document.getElementById('resp4').value='';matches=0;mostrar('nivel1');}
+
+// Bubbles
+for(let i=0;i<20;i++){let b=document.createElement('div');b.className='bubble';let size=10+Math.random()*20;b.style.width=size+'px';b.style.height=size+'px';b.style.left=Math.random()*100+'%';b.style.animationDuration=(5+Math.random()*10)+'s';document.body.appendChild(b);}
+
+// Audio
+function toggleAudio(){let a=document.getElementById('audio');if(a.paused){a.play();}else{a.pause();}}
+</script>
+</body>
+</html>
